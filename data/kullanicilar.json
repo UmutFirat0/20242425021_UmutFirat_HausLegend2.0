@@ -1,0 +1,5 @@
+[
+    {"id":"k_001","kullanici_adi":"master","parola_hash":"$2y$10$YWI5UeRyePePLZfB5NJdyeHuIGDDW1wKbQg9qETmsyxeJqxWOuAJW","rol":"Legend Master","toplam_xp":0,"altin":0,"sinif":"","seri":0,"son_gorev_tarihi":null,"kalkan_modu":false,"guc_kartlari":[]},
+    {"id":"k_002","kullanici_adi":"guardian1","parola_hash":"$2y$10$ZMYJqIvxzvBbW3QoDlE4Rug6MhM9J/zgBGFBacwjOq2rMoZcPU7qm","rol":"Guardian","toplam_xp":55,"altin":120,"sinif":"mutfak_sovalyesi","seri":0,"son_gorev_tarihi":null,"kalkan_modu":false,"guc_kartlari":[]},
+    {"id":"k_003","kullanici_adi":"guardian2","parola_hash":"$2y$10$JKQOe3Wdh5JWZShfifTuye/xAnDKHWU4Qqu3TVt/WmQp3fRBnDrAW","rol":"Guardian","toplam_xp":20,"altin":60,"sinif":"banyo_buyucusu","seri":0,"son_gorev_tarihi":null,"kalkan_modu":false,"guc_kartlari":[]}
+]

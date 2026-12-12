@@ -1,0 +1,9 @@
+data/.kilit
+data/*.tmp
+config/db_baglan.php
+uploads/
+*.mp4
+*.zip
+.vscode/
+.DS_Store
+Thumbs.db
