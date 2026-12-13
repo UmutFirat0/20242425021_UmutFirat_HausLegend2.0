@@ -13,7 +13,10 @@ function e($deger): string
 function form_verisi(string $ad): string
 {
     $deger = $_POST[$ad] ?? '';
-    return is_string($deger) ? trim($deger) : '';
+    if (!is_string($deger)) {
+        return '';
+    }
+    return str_contains($ad, 'parola') ? $deger : trim($deger);
 }
 
 function yonlendir(string $adres): void

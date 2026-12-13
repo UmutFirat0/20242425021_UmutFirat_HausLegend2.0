@@ -8,25 +8,31 @@ if (aktif_kullanici() !== null) {
 $hata = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $kullanici_adi = form_verisi('kullanici_adi');
-    $parola = form_verisi('parola');
+    $ad = $_POST["kullanici_adi"] ?? null;
+    $parola = $_POST["parola"] ?? null;
 
-    if ($kullanici_adi === '') {
-        $hata = "Kullanıcı adı alanını doldurun.";
-    } elseif ($parola === '') {
-        $hata = "Parola alanını doldurun.";
+    if (!is_string($ad) || !is_string($parola)) {
+        $hata = "Giriş bilgilerini kontrol edin.";
     } else {
-        foreach (kayitlari_oku('kullanicilar') as $kullanici) {
-            if ($kullanici['kullanici_adi'] === $kullanici_adi && password_verify($parola, $kullanici['parola_hash'])) {
-                session_regenerate_id(true);
-                $_SESSION['kullanici_id'] = $kullanici['id'];
-                yonlendir('index.php');
+        $ad = trim($ad);
+
+        if ($ad === '') {
+            $hata = "Kullanıcı adı alanını doldurun.";
+        } elseif ($parola === '') {
+            $hata = "Parola alanını doldurun.";
+        } else {
+            foreach (kayitlari_oku('kullanicilar') as $kullanici) {
+                if ($kullanici['kullanici_adi'] === $ad && password_verify($parola, $kullanici['parola_hash'])) {
+                    session_regenerate_id(true);
+                    $_SESSION['kullanici_id'] = $kullanici['id'];
+                    yonlendir('index.php');
+                }
             }
-        }
-        $hata = "Geçersiz kullanıcı adı veya parola!";
-        foreach (kayitlari_oku('basvurular') as $basvuru) {
-            if ($basvuru['kullanici_adi'] === $kullanici_adi && password_verify($parola, $basvuru['parola_hash'])) {
-                $hata = "Hesabınız henüz Legend Master tarafından onaylanmadı.";
+            $hata = "Geçersiz kullanıcı adı veya parola!";
+            foreach (kayitlari_oku('basvurular') as $basvuru) {
+                if ($basvuru['kullanici_adi'] === $ad && password_verify($parola, $basvuru['parola_hash'])) {
+                    $hata = "Hesabınız henüz Legend Master tarafından onaylanmadı.";
+                }
             }
         }
     }
