@@ -1,28 +1,9 @@
-var temalar = { kirmizi: '#EB1616', zumrut: '#10A56A', altin: '#C9950C', buz: '#1E90D6' };
 var filtreAlanlari = ['oda', 'tur', 'durum'];
-
-function tercihOku(anahtar, varsayilan) {
-    try {
-        var deger = JSON.parse(localStorage.getItem(anahtar));
-        return deger === null ? varsayilan : deger;
-    } catch (hata) {
-        return varsayilan;
-    }
-}
 
 function tercihKaydet(anahtar, deger) {
     localStorage.setItem(anahtar, JSON.stringify(deger));
 }
 
-function temaUygula(ad) {
-    if (!temalar[ad]) {
-        ad = 'kirmizi';
-    }
-    document.documentElement.style.setProperty('--primary', temalar[ad]);
-    return ad;
-}
-
-var seciliTema = temaUygula(tercihOku('hl_tema', 'kirmizi'));
 var temaKutusu = document.getElementById('tema_secimi');
 
 if (temaKutusu) {

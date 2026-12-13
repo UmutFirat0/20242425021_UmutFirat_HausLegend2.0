@@ -1,0 +1,25 @@
+{
+    "kartlar": [
+        {"id":"kart_iksir","ad":"2x XP İksiri","aciklama":"Tamamladığın bir sonraki görevden iki kat XP alırsın.","fiyat":50,"etki":"iksir"},
+        {"id":"kart_pas","ad":"Görev Pas Geçme Kartı","aciklama":"Üstlendiğin bir görevi havuza geri bırakırsın.","fiyat":30,"etki":"pas"},
+        {"id":"kart_uzatma","ad":"Süre Uzatma Kartı","aciklama":"Yalnızca bir gün kaçırdıysan serini kurtarır.","fiyat":40,"etki":"uzatma"}
+    ],
+    "oduller": [
+        {"id":"o_001","ad":"Film Seçme Hakkı","aciklama":"Akşamın filmini sen seçersin.","fiyat":60},
+        {"id":"o_002","ad":"Tatlı Ismarlama","aciklama":"Evden biri sana tatlı ısmarlar.","fiyat":90},
+        {"id":"o_003","ad":"Bir Saat Oyun","aciklama":"Kimse karışmadan bir saat oyun.","fiyat":40},
+        {"id":"o_004","ad":"Bulaşıktan Muafiyet","aciklama":"Bir akşam bulaşık sende değil.","fiyat":150},
+        {"id":"o_005","ad":"Geç Kalkma Hakkı","aciklama":"Hafta sonu kimse seni uyandırmaz.","fiyat":70},
+        {"id":"o_006","ad":"Akşam Yemeğini Seçme","aciklama":"Bu akşam menü senden.","fiyat":50}
+    ],
+    "alimlar": [
+        {"id":"s_001","kullanici_id":"k_004","ad":"Film Seçme Hakkı","fiyat":60,"tarih":"2026-12-11 20:00:00","teslim":true},
+        {"id":"s_002","kullanici_id":"k_002","ad":"Bir Saat Oyun","fiyat":40,"tarih":"2026-12-12 21:30:00","teslim":false},
+        {"id":"s_003","kullanici_id":"k_003","ad":"Tatlı Ismarlama","fiyat":90,"tarih":"2026-12-13 15:00:00","teslim":false}
+    ],
+    "hedefler": [
+        {"id":"h_001","baslik":"Evce Pizza Gecesi","hedef":1000,"biriken":420},
+        {"id":"h_002","baslik":"Film Gecesi","hedef":100,"biriken":100},
+        {"id":"h_003","baslik":"Hafta Sonu Pikniği","hedef":500,"biriken":0}
+    ]
+}

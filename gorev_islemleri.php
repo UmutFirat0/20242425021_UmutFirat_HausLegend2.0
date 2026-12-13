@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/oturum.php';
 require_once __DIR__ . '/includes/sabitler.php';
+require_once __DIR__ . '/includes/gorev_kurallari.php';
 master_zorunlu();
 
 function tam_sayi(string $deger, int $en_az, int $en_cok): ?int
@@ -36,11 +37,7 @@ $form = [
 ];
 $hatalar = [];
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    veri_kilitle();
-}
-
-$gorevler = kayitlari_oku('gorevler');
+$gorevler = gorevleri_getir();
 $kullanicilar = kayitlari_oku('kullanicilar');
 $adlar = array_column($kullanicilar, 'kullanici_adi', 'id');
 $guardianlar = [];
@@ -100,8 +97,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $maddeler = maddeleri_hazirla($form['alt_maddeler'], $eski['alt_maddeler'] ?? []);
-    if ($form['tur'] === 'boss' && empty($maddeler)) {
-        $hatalar[] = 'Ev Boss\'u için en az bir alt madde yazın.';
+    if ($form['tur'] === 'boss') {
+        if (empty($maddeler)) {
+            $hatalar[] = 'Ev Boss\'u için en az bir alt madde yazın.';
+        } elseif (($eski['durum'] ?? '') !== 'tamamlandi' && !in_array(false, array_column($maddeler, 'tamamlandi'), true)) {
+            $hatalar[] = 'Ev Boss\'unda en az bir tamamlanmamış alt madde kalmalı.';
+        }
     }
 
     if ($form['ustlenen_id'] !== '') {
@@ -131,7 +132,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'ustlenen_id' => $eski['ustlenen_id'] ?? null
         ];
 
-        if ($gorev['durum'] !== 'tamamlandi') {
+        $ihale_atanmis = $form['tur'] === 'ihale' && ($eski['tur'] ?? '') === 'ihale' && $gorev['durum'] === 'ustlenildi';
+
+        if ($gorev['durum'] !== 'tamamlandi' && !$ihale_atanmis) {
             $gorev['ustlenen_id'] = $form['ustlenen_id'] === '' ? null : $form['ustlenen_id'];
             $gorev['durum'] = $form['ustlenen_id'] === '' ? 'bekliyor' : 'ustlenildi';
         }
@@ -158,7 +161,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $form['tekrar_gun'] = (string) max(1, $gorev['tekrar_gun']);
     $form['alt_maddeler'] = implode("\n", array_column($gorev['alt_maddeler'], 'metin'));
-    $form['ustlenen_id'] = $gorev['ustlenen_id'] ?? '';
+    $form['ustlenen_id'] = in_array($gorev['tur'], ['boss', 'ihale'], true) ? '' : ($gorev['ustlenen_id'] ?? '');
 }
 
 require __DIR__ . '/includes/ust_menu.php';

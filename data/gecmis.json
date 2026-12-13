@@ -1,1 +1,14 @@
-[]
+[
+    {"id":"i_001","kullanici_id":"k_004","gorev_id":"g_t01","baslik":"Fırını temizle","xp":40,"altin":30,"tarih":"2026-12-08 20:10:00"},
+    {"id":"i_002","kullanici_id":"k_005","gorev_id":"g_t03","baslik":"Market alışverişi","xp":25,"altin":15,"tarih":"2026-12-09 17:40:00"},
+    {"id":"i_003","kullanici_id":"k_003","gorev_id":"g_t02","baslik":"Lavabo giderini aç","xp":20,"altin":12,"tarih":"2026-12-09 23:15:00"},
+    {"id":"i_004","kullanici_id":"k_002","gorev_id":"g_t04","baslik":"Paspas yap","xp":20,"altin":12,"tarih":"2026-12-10 18:05:00"},
+    {"id":"i_005","kullanici_id":"k_004","gorev_id":"g_t05","baslik":"Pencereleri sil","xp":35,"altin":20,"tarih":"2026-12-10 19:00:00"},
+    {"id":"i_006","kullanici_id":"k_003","gorev_id":"g_t06","baslik":"Aynaları parlat","xp":20,"altin":10,"tarih":"2026-12-11 18:30:00"},
+    {"id":"i_007","kullanici_id":"k_004","gorev_id":"g_t08","baslik":"Çamaşırları katla","xp":15,"altin":8,"tarih":"2026-12-12 09:30:00"},
+    {"id":"i_008","kullanici_id":"k_003","gorev_id":"g_t09","baslik":"Çiçekleri sula","xp":8,"altin":4,"tarih":"2026-12-12 19:20:00"},
+    {"id":"i_009","kullanici_id":"k_002","gorev_id":"g_t07","baslik":"Ocağı temizle","xp":30,"altin":20,"tarih":"2026-12-12 22:40:00"},
+    {"id":"i_010","kullanici_id":"k_002","gorev_id":"g_t10","baslik":"Salonu süpür","xp":25,"altin":15,"tarih":"2026-12-13 11:15:00"},
+    {"id":"i_011","kullanici_id":"k_004","gorev_id":"g_t11","baslik":"Kettle kirecini çöz","xp":15,"altin":7,"tarih":"2026-12-13 12:00:00"},
+    {"id":"i_012","kullanici_id":"k_004","gorev_id":"g_t12","baslik":"Yemek masasını topla","xp":10,"altin":5,"tarih":"2026-12-13 14:25:00"}
+]

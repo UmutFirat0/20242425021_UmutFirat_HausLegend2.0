@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/oturum.php';
 $menu_kullanici = giris_zorunlu();
-$menu_resim = 'assets/img/user.jpg';
+$bas_harf = strtoupper(substr($menu_kullanici['kullanici_adi'], 0, 1));
 $unvan = rutbe_bul($menu_kullanici['rol'], $menu_kullanici['toplam_xp']);
 ?>
 <!DOCTYPE html>
@@ -10,11 +10,11 @@ $unvan = rutbe_bul($menu_kullanici['rol'], $menu_kullanici['toplam_xp']);
     <meta charset="utf-8">
     <title>HausLegend - Yönetim Paneli</title>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="assets/lib/fontawesome/css/all.min.css" rel="stylesheet">
     <link href="assets/css/bootstrap.min.css" rel="stylesheet">
     <link href="assets/css/style.css" rel="stylesheet">
     <link href="assets/css/tema.css" rel="stylesheet">
+    <script src="assets/js/tema.js"></script>
 </head>
 <body>
     <div class="container-fluid position-relative d-flex p-0">
@@ -25,19 +25,30 @@ $unvan = rutbe_bul($menu_kullanici['rol'], $menu_kullanici['toplam_xp']);
                 </a>
                 <div class="d-flex align-items-center ms-4 mb-4">
                     <div class="position-relative">
-                        <img class="rounded-circle" src="<?php echo $menu_resim; ?>" alt="" style="width: 40px; height: 40px; object-fit: contain; background-color: #191c24;">
+                        <span class="avatar"><?php echo e($bas_harf); ?></span>
                         <div class="bg-success rounded-circle border border-2 border-white position-absolute end-0 bottom-0 p-1"></div>
                     </div>
                     <div class="ms-3">
                         <h6 class="mb-0"><?php echo e($menu_kullanici['kullanici_adi']); ?></h6>
-                        <span><?php echo e($menu_kullanici['rol']); ?></span>
                         <small class="d-block text-primary fw-bold" style="font-size: 0.72rem; letter-spacing: 0.5px;"><?php echo e($unvan); ?></small>
+                        <?php if ($menu_kullanici['rol'] === 'Guardian'): ?>
+                            <?php $hedef_xp = $menu_kullanici['toplam_xp'] < 41 ? 41 : 101; ?>
+                            <div class="progress bg-dark mt-1" style="height: 5px;">
+                                <div class="progress-bar bg-primary" style="width: <?php echo min(100, (int) ($menu_kullanici['toplam_xp'] * 100 / $hedef_xp)); ?>%;"></div>
+                            </div>
+                            <small style="font-size: 0.7rem;"><?php echo $menu_kullanici['toplam_xp'] >= 101 ? 'En yüksek rütbe' : 'Sonraki rütbe: ' . ($hedef_xp - $menu_kullanici['toplam_xp']) . ' XP'; ?></small>
+                        <?php endif; ?>
                     </div>
                 </div>
                 <div class="navbar-nav w-100">
                     <a href="index.php" class="nav-item nav-link"><i class="fa fa-tachometer-alt me-2"></i>Ana Panel</a>
+                    <a href="profil.php" class="nav-item nav-link"><i class="fa fa-user me-2"></i>Profilim</a>
+                    <a href="market.php" class="nav-item nav-link"><i class="fa fa-store me-2"></i>Market</a>
+                    <a href="oduller.php" class="nav-item nav-link"><i class="fa fa-gift me-2"></i>Ödül Dükkanı</a>
+                    <a href="skor_tablosu.php" class="nav-item nav-link"><i class="fa fa-trophy me-2"></i>Skor Tablosu</a>
                     <?php if ($menu_kullanici['rol'] === 'Legend Master'): ?>
                         <a href="gorev_islemleri.php" class="nav-item nav-link"><i class="fa fa-tasks me-2"></i>Görev İşlemleri</a>
+                        <a href="kullanici_yonetimi.php" class="nav-item nav-link"><i class="fa fa-users me-2"></i>Kullanıcılar</a>
                     <?php endif; ?>
                     <a href="cikis.php" class="nav-item nav-link"><i class="fa fa-sign-out-alt me-2"></i>Çıkış Yap</a>
                 </div>
@@ -46,19 +57,24 @@ $unvan = rutbe_bul($menu_kullanici['rol'], $menu_kullanici['toplam_xp']);
         <div class="content">
             <nav class="navbar navbar-expand bg-secondary navbar-dark sticky-top px-4 py-0" style="height: 64px;">
                 <a href="#" class="sidebar-toggler flex-shrink-0"><i class="fa fa-bars"></i></a>
-                <select id="tema_secimi" class="form-select form-select-sm bg-dark border-0 w-auto ms-3" aria-label="Tema rengi">
-                    <option value="kirmizi">Kırmızı</option>
-                    <option value="zumrut">Zümrüt</option>
-                    <option value="altin">Altın</option>
-                    <option value="buz">Buz Mavisi</option>
+                <select id="tema_secimi" class="form-select form-select-sm bg-dark border-0 w-auto ms-3" style="max-width: 160px;" aria-label="Tema">
+                    <option value="klasik">Klasik</option>
+                    <option value="gta">GTA VI</option>
+                    <option value="cyberpunk">Cyberpunk 2077</option>
+                    <option value="elden">Elden Ring</option>
+                    <option value="minecraft">Minecraft</option>
+                    <option value="spiderman">Spider-Man</option>
                 </select>
+                <select id="palet_secimi" class="form-select form-select-sm bg-dark border-0 w-auto ms-2" style="max-width: 160px;" aria-label="Renk paleti"></select>
+                <button type="button" id="mod_dugmesi" class="btn btn-sm bg-dark border-0 ms-2" title="Açık / koyu görünüm"><i class="fa fa-adjust text-primary"></i></button>
                 <div class="navbar-nav align-items-center ms-auto">
                     <div class="nav-item dropdown">
                         <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
-                            <img class="rounded-circle me-lg-2" src="<?php echo $menu_resim; ?>" alt="" style="width: 40px; height: 40px; object-fit: contain; background-color: #191c24;">
-                            <span class="d-none d-lg-inline-flex"><?php echo e($menu_kullanici['kullanici_adi']); ?> (<?php echo e($unvan); ?>)</span>
+                            <span class="avatar me-lg-2"><?php echo e($bas_harf); ?></span>
+                            <span class="d-none d-lg-inline-flex"><?php echo e($menu_kullanici['kullanici_adi']); ?></span>
                         </a>
                         <div class="dropdown-menu dropdown-menu-end bg-secondary border-0 rounded-0 rounded-bottom m-0">
+                            <a href="profil.php" class="dropdown-item">Profilim</a>
                             <a href="cikis.php" class="dropdown-item">Çıkış Yap</a>
                         </div>
                     </div>

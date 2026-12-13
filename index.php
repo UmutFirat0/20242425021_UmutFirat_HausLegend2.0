@@ -1,9 +1,11 @@
 <?php
 require_once __DIR__ . '/includes/oturum.php';
 require_once __DIR__ . '/includes/sabitler.php';
+require_once __DIR__ . '/includes/gorev_kurallari.php';
 $kullanici = giris_zorunlu();
+$guardian = $kullanici['rol'] === 'Guardian';
 
-$gorevler = array_reverse(kayitlari_oku('gorevler'));
+$gorevler = array_reverse(gorevleri_getir());
 $kullanicilar = kayitlari_oku('kullanicilar');
 $adlar = array_column($kullanicilar, 'kullanici_adi', 'id');
 
@@ -26,13 +28,16 @@ foreach ($bekleyen as $oda => $sayi) {
 }
 $ev_cani = (int) round(array_sum($oda_canlari) / count($oda_canlari));
 
-$skorlar = $kullanicilar;
+$skorlar = array_filter($kullanicilar, fn($k) => $k['rol'] === 'Guardian');
 usort($skorlar, fn($a, $b) => $b['toplam_xp'] <=> $a['toplam_xp']);
 
 require __DIR__ . '/includes/ust_menu.php';
 
+$ilk_kart = $guardian
+    ? ['fa-star', 'XP / Altın', $kullanici['toplam_xp'] . ' XP / ' . $kullanici['altin']]
+    : ['fa-user-clock', 'Onay Bekleyen', count(kayitlari_oku('basvurular')) . ' Başvuru'];
 $kartlar = [
-    ['fa-star', 'XP / Altın', $kullanici['toplam_xp'] . ' XP / ' . $kullanici['altin']],
+    $ilk_kart,
     ['fa-tasks', 'Aktif Görevler', $aktif_sayisi . ' Görev'],
     ['fa-check-circle', 'Tamamlananlar', $biten_sayisi . ' Görev'],
     ['fa-heart', 'Genel Ev Canı', '%' . $ev_cani . ' HP']
@@ -75,7 +80,7 @@ $kartlar = [
 
 <div class="container-fluid pt-4 px-4">
     <div class="row g-4">
-        <div class="col-sm-12 col-xl-8">
+        <div class="col-12">
             <div class="bg-secondary rounded p-4">
                 <h6 class="mb-4">Mevcut Görev Havuzu</h6>
                 <?php if (empty($gorevler)): ?>
@@ -115,13 +120,32 @@ $kartlar = [
                             </thead>
                             <tbody>
                                 <?php foreach ($gorevler as $gorev): ?>
-                                    <?php $benim = $gorev['ustlenen_id'] === $kullanici['id']; ?>
+                                    <?php
+                                    $benim = $gorev['ustlenen_id'] === $kullanici['id'];
+                                    $boss = $gorev['tur'] === 'boss';
+                                    $acik_ihale = $gorev['tur'] === 'ihale' && $gorev['durum'] === 'bekliyor';
+                                    $tavan = $acik_ihale ? ($gorev['ihale_teklif'] ?? $gorev['altin'] + 1) - 1 : 0;
+                                    $altin = $gorev['tur'] === 'ihale' ? ($gorev['ihale_teklif'] ?? $gorev['altin']) : $gorev['altin'];
+                                    $sorumlu = $adlar[$gorev['ustlenen_id'] ?? ''] ?? 'Boşta';
+                                    if ($boss) {
+                                        $katkicilar = array_intersect_key($adlar, array_flip(array_filter(array_column($gorev['alt_maddeler'], 'tamamlayan_id'))));
+                                        $sorumlu = empty($katkicilar) ? 'Herkes' : implode(', ', $katkicilar);
+                                    } elseif ($acik_ihale && $gorev['ihale_sahibi'] !== null) {
+                                        $sorumlu = 'Önde: ' . ($adlar[$gorev['ihale_sahibi']] ?? '-');
+                                    }
+                                    ?>
                                     <tr data-id="<?= e($gorev['id']) ?>" data-oda="<?= e($gorev['oda']) ?>" data-tur="<?= e($gorev['tur']) ?>" data-durum="<?= e($gorev['durum']) ?>">
                                         <td>
                                             <button type="button" class="btn btn-sm p-0 me-1 favori-dugmesi" title="Favori"><i class="far fa-star"></i></button>
                                             <a href="#" class="text-white fw-bold" data-bs-toggle="modal" data-bs-target="#modal_<?= e($gorev['id']) ?>">
                                                 <?= e($gorev['baslik']) ?> <i class="fa fa-eye text-primary ms-1"></i>
                                             </a>
+                                            <?php if ($boss): ?>
+                                                <div class="progress bg-dark mt-2" title="Boss canı">
+                                                    <div class="progress-bar bg-primary" style="width: <?= boss_cani($gorev) ?>%;"></div>
+                                                </div>
+                                                <small>Boss HP: %<?= boss_cani($gorev) ?></small>
+                                            <?php endif; ?>
                                             <div class="modal fade" id="modal_<?= e($gorev['id']) ?>" tabindex="-1" aria-hidden="true">
                                                 <div class="modal-dialog modal-dialog-centered">
                                                     <div class="modal-content bg-secondary text-white border-0">
@@ -137,8 +161,11 @@ $kartlar = [
                                                                     <span>
                                                                         <i class="fa <?= $madde['tamamlandi'] ? 'fa-check-square text-success' : 'fa-square' ?> me-2"></i>
                                                                         <?= e($madde['metin']) ?>
+                                                                        <?php if ($madde['tamamlandi']): ?>
+                                                                            <small class="text-muted ms-1">(<?= e($adlar[$madde['tamamlayan_id'] ?? ''] ?? '-') ?>)</small>
+                                                                        <?php endif; ?>
                                                                     </span>
-                                                                    <?php if (!$madde['tamamlandi'] && $benim && $gorev['durum'] === 'ustlenildi'): ?>
+                                                                    <?php if (!$madde['tamamlandi'] && $guardian && ($boss || ($benim && $gorev['durum'] === 'ustlenildi'))): ?>
                                                                         <form method="POST" action="gorev_yap.php">
                                                                             <input type="hidden" name="id" value="<?= e($gorev['id']) ?>">
                                                                             <input type="hidden" name="madde_id" value="<?= e($madde['id']) ?>">
@@ -154,18 +181,31 @@ $kartlar = [
                                         </td>
                                         <td><?= e(ODALAR[$gorev['oda']]) ?></td>
                                         <td><?= e(TURLER[$gorev['tur']]) ?></td>
-                                        <td><?= (int) $gorev['xp'] ?> XP / <?= (int) $gorev['altin'] ?> Altın</td>
-                                        <td><?= e($adlar[$gorev['ustlenen_id'] ?? ''] ?? 'Boşta') ?></td>
+                                        <td class="text-nowrap"><?= (int) $gorev['xp'] ?> XP / <?= (int) $altin ?> Altın</td>
+                                        <td><?= e($sorumlu) ?></td>
                                         <td>
                                             <span class="badge <?= $gorev['durum'] === 'tamamlandi' ? 'bg-success' : 'bg-warning text-dark' ?>">
                                                 <?= e(DURUMLAR[$gorev['durum']]) ?>
                                             </span>
                                         </td>
                                         <td>
-                                            <?php if ($kullanici['rol'] !== 'Guardian' || $gorev['durum'] === 'tamamlandi'): ?>
+                                            <?php if ($gorev['durum'] === 'tamamlandi'): ?>
                                                 -
-                                            <?php elseif ($gorev['tur'] === 'boss' || $gorev['tur'] === 'ihale'): ?>
-                                                <span class="text-muted">Yakında</span>
+                                            <?php elseif ($acik_ihale && $guardian && $tavan > 0): ?>
+                                                <form method="POST" action="gorev_yap.php" class="input-group input-group-sm flex-nowrap">
+                                                    <input type="hidden" name="id" value="<?= e($gorev['id']) ?>">
+                                                    <input type="number" name="teklif" class="form-control bg-dark" min="1" max="<?= (int) $tavan ?>" placeholder="Altın" style="min-width: 70px;" required>
+                                                    <button type="submit" name="islem" value="teklif" class="btn btn-info text-dark text-nowrap">Teklif Ver</button>
+                                                </form>
+                                            <?php elseif ($acik_ihale && !$guardian && $gorev['ihale_sahibi'] !== null): ?>
+                                                <form method="POST" action="gorev_yap.php">
+                                                    <input type="hidden" name="id" value="<?= e($gorev['id']) ?>">
+                                                    <button type="submit" name="islem" value="ihale_bitir" class="btn btn-sm btn-warning">İhaleyi Bitir</button>
+                                                </form>
+                                            <?php elseif (!$guardian || $acik_ihale): ?>
+                                                -
+                                            <?php elseif ($boss): ?>
+                                                <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modal_<?= e($gorev['id']) ?>">Saldır</button>
                                             <?php elseif ($gorev['durum'] === 'bekliyor' || $benim): ?>
                                                 <form method="POST" action="gorev_yap.php">
                                                     <input type="hidden" name="id" value="<?= e($gorev['id']) ?>">
@@ -188,9 +228,12 @@ $kartlar = [
                 <?php endif; ?>
             </div>
         </div>
-        <div class="col-sm-12 col-xl-4">
+        <div class="col-12">
             <div class="bg-secondary rounded p-4">
                 <h6 class="mb-4">Efsaneler Skor Tablosu</h6>
+                <?php if (empty($skorlar)): ?>
+                    <p class="mb-0">Henüz kayıt eklenmedi</p>
+                <?php endif; ?>
                 <table class="table table-borderless table-hover mb-0">
                     <thead>
                         <tr class="text-white">
@@ -210,7 +253,7 @@ $kartlar = [
                         <?php endforeach; ?>
                     </tbody>
                 </table>
-            </div>  
+            </div>
         </div>
     </div>
 </div>

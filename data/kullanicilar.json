@@ -1,5 +1,7 @@
 [
     {"id":"k_001","kullanici_adi":"master","parola_hash":"$2y$10$YWI5UeRyePePLZfB5NJdyeHuIGDDW1wKbQg9qETmsyxeJqxWOuAJW","rol":"Legend Master","toplam_xp":0,"altin":0,"sinif":"","seri":0,"son_gorev_tarihi":null,"kalkan_modu":false,"guc_kartlari":[]},
-    {"id":"k_002","kullanici_adi":"guardian1","parola_hash":"$2y$10$ZMYJqIvxzvBbW3QoDlE4Rug6MhM9J/zgBGFBacwjOq2rMoZcPU7qm","rol":"Guardian","toplam_xp":55,"altin":120,"sinif":"mutfak_sovalyesi","seri":0,"son_gorev_tarihi":null,"kalkan_modu":false,"guc_kartlari":[]},
-    {"id":"k_003","kullanici_adi":"guardian2","parola_hash":"$2y$10$JKQOe3Wdh5JWZShfifTuye/xAnDKHWU4Qqu3TVt/WmQp3fRBnDrAW","rol":"Guardian","toplam_xp":20,"altin":60,"sinif":"banyo_buyucusu","seri":0,"son_gorev_tarihi":null,"kalkan_modu":false,"guc_kartlari":[]}
+    {"id":"k_002","kullanici_adi":"shadow","parola_hash":"$2y$10$ZMYJqIvxzvBbW3QoDlE4Rug6MhM9J/zgBGFBacwjOq2rMoZcPU7qm","rol":"Guardian","toplam_xp":75,"altin":120,"sinif":"mutfak_sovalyesi","seri":4,"son_gorev_tarihi":"2026-12-13","kalkan_modu":false,"guc_kartlari":["kart_pas","kart_iksir"],"sinif_tarihi":"2026-12-10"},
+    {"id":"k_003","kullanici_adi":"frost","parola_hash":"$2y$10$JKQOe3Wdh5JWZShfifTuye/xAnDKHWU4Qqu3TVt/WmQp3fRBnDrAW","rol":"Guardian","toplam_xp":48,"altin":75,"sinif":"banyo_buyucusu","seri":3,"son_gorev_tarihi":"2026-12-12","kalkan_modu":false,"guc_kartlari":["kart_uzatma"],"kalkan_kapatma":"2026-12-09"},
+    {"id":"k_004","kullanici_adi":"nova","parola_hash":"$2y$10$KBMi7Gz31Vkqd7/HoZ3Tku42hOo6TgQ3DiGjFgLvepROPFmJyRyhe","rol":"Guardian","toplam_xp":115,"altin":180,"sinif":"salon_koruyucusu","seri":6,"son_gorev_tarihi":"2026-12-13","kalkan_modu":false,"guc_kartlari":[]},
+    {"id":"k_005","kullanici_adi":"rookie","parola_hash":"$2y$10$Dl6KKjws6ReoKUKXR1rnteTWbunyDGCByMvfZmkJzMdZ0PbdybGXy","rol":"Guardian","toplam_xp":25,"altin":15,"sinif":"market_izcisi","seri":2,"son_gorev_tarihi":"2026-12-09","kalkan_modu":true,"guc_kartlari":[]}
 ]
